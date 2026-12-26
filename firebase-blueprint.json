@@ -1,0 +1,254 @@
+{
+  "entities": {
+    "AppConfig": {
+      "title": "AppConfig",
+      "description": "Developer-editable global configuration for branding, hero text, currency, contact channels, and notices.",
+      "type": "object",
+      "properties": {
+        "appName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "tagline": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "heroTitle": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "heroSubtitle": { "type": "string", "minLength": 1, "maxLength": 320 },
+        "regionLabel": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "currencyCode": { "type": "string", "minLength": 2, "maxLength": 10 },
+        "supportPhone": { "type": "string", "minLength": 3, "maxLength": 40 },
+        "supportWhatsapp": { "type": "string", "minLength": 3, "maxLength": 40 },
+        "emergencyHotline": { "type": "string", "minLength": 3, "maxLength": 40 },
+        "announcement": { "type": "string", "maxLength": 240 },
+        "footerText": { "type": "string", "maxLength": 200 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "appName",
+        "tagline",
+        "heroTitle",
+        "heroSubtitle",
+        "regionLabel",
+        "currencyCode",
+        "supportPhone",
+        "supportWhatsapp",
+        "emergencyHotline",
+        "announcement",
+        "footerText",
+        "updatedAt"
+      ]
+    },
+    "ServiceCategory": {
+      "title": "ServiceCategory",
+      "description": "A local service category managed by the developer.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "localSubtitle": { "type": "string", "maxLength": 80 },
+        "description": { "type": "string", "minLength": 1, "maxLength": 260 },
+        "iconKey": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "groupKey": { "type": "string", "enum": ["mobility", "stays", "market", "care", "lifestyle"] },
+        "startingPriceLabel": { "type": "string", "maxLength": 60 },
+        "sortOrder": { "type": "number" },
+        "isEmergency": { "type": "boolean" },
+        "active": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "name",
+        "localSubtitle",
+        "description",
+        "iconKey",
+        "groupKey",
+        "startingPriceLabel",
+        "sortOrder",
+        "isEmergency",
+        "active",
+        "updatedAt"
+      ]
+    },
+    "PaymentMethod": {
+      "title": "PaymentMethod",
+      "description": "Developer-managed payment channel such as MoMo Pay, Airtel Money, or ATM.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "codeType": { "type": "string", "enum": ["momo", "airtel", "atm", "cash", "card", "custom"] },
+        "merchantCode": { "type": "string", "maxLength": 80 },
+        "accountName": { "type": "string", "maxLength": 100 },
+        "ussdHint": { "type": "string", "maxLength": 100 },
+        "instructions": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "sortOrder": { "type": "number" },
+        "active": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "name",
+        "codeType",
+        "merchantCode",
+        "accountName",
+        "ussdHint",
+        "instructions",
+        "sortOrder",
+        "active",
+        "updatedAt"
+      ]
+    },
+    "Provider": {
+      "title": "Provider",
+      "description": "Public directory listing for a registered service provider.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "businessName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "contactName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "phone": { "type": "string", "minLength": 5, "maxLength": 32 },
+        "whatsapp": { "type": "string", "maxLength": 32 },
+        "primaryServiceId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "serviceIds": { "type": "array", "description": "Up to 12 service IDs" },
+        "location": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "availability": { "type": "string", "enum": ["available", "busy", "offline"] },
+        "workingHours": { "type": "string", "maxLength": 120 },
+        "priceLabel": { "type": "string", "maxLength": 80 },
+        "bio": { "type": "string", "maxLength": 500 },
+        "verified": { "type": "boolean" },
+        "featured": { "type": "boolean" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "businessName",
+        "contactName",
+        "phone",
+        "whatsapp",
+        "primaryServiceId",
+        "serviceIds",
+        "location",
+        "availability",
+        "workingHours",
+        "priceLabel",
+        "bio",
+        "verified",
+        "featured",
+        "active",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ProviderPrivate": {
+      "title": "ProviderPrivate",
+      "description": "Isolated private PII for a registered provider (readable only by owner or developer admin).",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 160 },
+        "idReference": { "type": "string", "maxLength": 80 },
+        "notes": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "email", "idReference", "notes", "createdAt", "updatedAt"]
+    },
+    "Booking": {
+      "title": "Booking",
+      "description": "Customer service booking or request with selected payment channel and status.",
+      "type": "object",
+      "properties": {
+        "customerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "customerPhone": { "type": "string", "minLength": 5, "maxLength": 32 },
+        "providerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "providerOwnerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "providerName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "serviceId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "serviceName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "pickupLocation": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "scheduledFor": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "notes": { "type": "string", "maxLength": 500 },
+        "amountEstimate": { "type": "string", "maxLength": 60 },
+        "paymentMethodId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "paymentMethodName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "paymentReference": { "type": "string", "maxLength": 120 },
+        "paymentStatus": { "type": "string", "enum": ["unpaid", "awaiting_verification", "paid", "refunded"] },
+        "status": { "type": "string", "enum": ["pending", "confirmed", "in_progress", "completed", "cancelled"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "customerId",
+        "customerName",
+        "customerPhone",
+        "providerId",
+        "providerOwnerId",
+        "providerName",
+        "serviceId",
+        "serviceName",
+        "pickupLocation",
+        "scheduledFor",
+        "notes",
+        "amountEstimate",
+        "paymentMethodId",
+        "paymentMethodName",
+        "paymentReference",
+        "paymentStatus",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Delegated developer administrator document keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "label": { "type": "string", "maxLength": 80 },
+        "addedBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "label", "addedBy", "createdAt"]
+    },
+    "SeedMeta": {
+      "title": "SeedMeta",
+      "description": "Sentinel tracking initial database seeding.",
+      "type": "object",
+      "properties": {
+        "seeded": { "type": "boolean" },
+        "seededBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "seededAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["seeded", "seededBy", "seededAt"]
+    }
+  },
+  "firestore": {
+    "/appConfig/{configId}": {
+      "schema": { "$ref": "#/entities/AppConfig" },
+      "description": "Global editable app branding, hero copy, currency, and contact details."
+    },
+    "/services/{serviceId}": {
+      "schema": { "$ref": "#/entities/ServiceCategory" },
+      "description": "Service categories (boda, car rides, airport pickups, hotels, mu katale, Airbnb, sightseeing, mechanic, medical emergencies, boutique, shopping, rentals)."
+    },
+    "/paymentMethods/{methodId}": {
+      "schema": { "$ref": "#/entities/PaymentMethod" },
+      "description": "Payment channels including MoMo Pay, Airtel Money, ATM, and custom options."
+    },
+    "/providers/{providerId}": {
+      "schema": { "$ref": "#/entities/Provider" },
+      "description": "Publicly browseable service provider directory listings."
+    },
+    "/providerPrivate/{providerId}": {
+      "schema": { "$ref": "#/entities/ProviderPrivate" },
+      "description": "Private PII for providers isolated from public directory reads."
+    },
+    "/bookings/{bookingId}": {
+      "schema": { "$ref": "#/entities/Booking" },
+      "description": "Service bookings connecting customers, providers, and payment references."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Delegated developer admins allowed full editing control."
+    },
+    "/seedMeta/{docId}": {
+      "schema": { "$ref": "#/entities/SeedMeta" },
+      "description": "One-time seed sentinel document."
+    }
+  }
+}

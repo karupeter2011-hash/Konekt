@@ -1,0 +1,6 @@
+{
+  "name": "Konekt Services",
+  "description": "Installable local services app connecting customers to boda rides, car rides, airport pickups, hotels, Airbnb, mu katale market vending, sightseeing, mobile mechanics, medical emergencies, mobile boutiques, shopping, and rentals with MoMo Pay, Airtel Money, and ATM options.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

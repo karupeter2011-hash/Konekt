@@ -1,0 +1,341 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isAdmin() {
+      return isVerified() && request.auth.token.email == 'karu.peter2011@gmail.com';
+    }
+
+    function isStr(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    // Validation Blueprints
+    function isValidAppConfig(data) {
+      return data.keys().hasAll([
+        'appName', 'tagline', 'heroTitle', 'heroSubtitle', 'regionLabel',
+        'currencyCode', 'supportPhone', 'supportWhatsapp', 'emergencyHotline',
+        'announcement', 'footerText', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'appName', 'tagline', 'heroTitle', 'heroSubtitle', 'regionLabel',
+        'currencyCode', 'supportPhone', 'supportWhatsapp', 'emergencyHotline',
+        'announcement', 'footerText', 'updatedAt'
+      ])
+      && isStr(data.appName, 1, 60)
+      && isStr(data.tagline, 1, 140)
+      && isStr(data.heroTitle, 1, 120)
+      && isStr(data.heroSubtitle, 1, 320)
+      && isStr(data.regionLabel, 1, 80)
+      && isStr(data.currencyCode, 2, 10)
+      && isStr(data.supportPhone, 3, 40)
+      && isStr(data.supportWhatsapp, 3, 40)
+      && isStr(data.emergencyHotline, 3, 40)
+      && isStr(data.announcement, 0, 240)
+      && isStr(data.footerText, 0, 200)
+      && data.updatedAt == request.time;
+    }
+
+    function isValidService(data) {
+      return data.keys().hasAll([
+        'name', 'localSubtitle', 'description', 'iconKey', 'groupKey',
+        'startingPriceLabel', 'sortOrder', 'isEmergency', 'active', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'name', 'localSubtitle', 'description', 'iconKey', 'groupKey',
+        'startingPriceLabel', 'sortOrder', 'isEmergency', 'active', 'updatedAt'
+      ])
+      && isStr(data.name, 1, 80)
+      && isStr(data.localSubtitle, 0, 80)
+      && isStr(data.description, 1, 260)
+      && isStr(data.iconKey, 1, 40)
+      && data.groupKey in ['mobility', 'stays', 'market', 'care', 'lifestyle']
+      && isStr(data.startingPriceLabel, 0, 60)
+      && data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 1000
+      && data.isEmergency is bool
+      && data.active is bool
+      && data.updatedAt == request.time;
+    }
+
+    function isValidPaymentMethod(data) {
+      return data.keys().hasAll([
+        'name', 'codeType', 'merchantCode', 'accountName', 'ussdHint',
+        'instructions', 'sortOrder', 'active', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'name', 'codeType', 'merchantCode', 'accountName', 'ussdHint',
+        'instructions', 'sortOrder', 'active', 'updatedAt'
+      ])
+      && isStr(data.name, 1, 60)
+      && data.codeType in ['momo', 'airtel', 'atm', 'cash', 'card', 'custom']
+      && isStr(data.merchantCode, 0, 80)
+      && isStr(data.accountName, 0, 100)
+      && isStr(data.ussdHint, 0, 100)
+      && isStr(data.instructions, 1, 400)
+      && data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 1000
+      && data.active is bool
+      && data.updatedAt == request.time;
+    }
+
+    function isValidProvider(data) {
+      return data.keys().hasAll([
+        'ownerId', 'businessName', 'contactName', 'phone', 'whatsapp',
+        'primaryServiceId', 'serviceIds', 'location', 'availability',
+        'workingHours', 'priceLabel', 'bio', 'verified', 'featured',
+        'active', 'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'ownerId', 'businessName', 'contactName', 'phone', 'whatsapp',
+        'primaryServiceId', 'serviceIds', 'location', 'availability',
+        'workingHours', 'priceLabel', 'bio', 'verified', 'featured',
+        'active', 'createdAt', 'updatedAt'
+      ])
+      && isValidId(data.ownerId)
+      && isStr(data.businessName, 2, 100)
+      && isStr(data.contactName, 2, 80)
+      && isStr(data.phone, 5, 32)
+      && isStr(data.whatsapp, 0, 32)
+      && isValidId(data.primaryServiceId)
+      && data.serviceIds is list && data.serviceIds.size() >= 1 && data.serviceIds.size() <= 12 && data.serviceIds[0] is string && isValidId(data.serviceIds[0])
+      && isStr(data.location, 2, 140)
+      && data.availability in ['available', 'busy', 'offline']
+      && isStr(data.workingHours, 0, 120)
+      && isStr(data.priceLabel, 0, 80)
+      && isStr(data.bio, 0, 500)
+      && data.verified is bool
+      && data.featured is bool
+      && data.active is bool
+      && data.createdAt is timestamp
+      && data.updatedAt == request.time;
+    }
+
+    function isValidProviderPrivate(data) {
+      return data.keys().hasAll([
+        'ownerId', 'email', 'idReference', 'notes', 'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'ownerId', 'email', 'idReference', 'notes', 'createdAt', 'updatedAt'
+      ])
+      && isValidId(data.ownerId)
+      && isStr(data.email, 0, 160)
+      && isStr(data.idReference, 0, 80)
+      && isStr(data.notes, 0, 400)
+      && data.createdAt is timestamp
+      && data.updatedAt == request.time;
+    }
+
+    function isValidBooking(data) {
+      return data.keys().hasAll([
+        'customerId', 'customerName', 'customerPhone', 'providerId',
+        'providerOwnerId', 'providerName', 'serviceId', 'serviceName',
+        'pickupLocation', 'scheduledFor', 'notes', 'amountEstimate',
+        'paymentMethodId', 'paymentMethodName', 'paymentReference',
+        'paymentStatus', 'status', 'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'customerId', 'customerName', 'customerPhone', 'providerId',
+        'providerOwnerId', 'providerName', 'serviceId', 'serviceName',
+        'pickupLocation', 'scheduledFor', 'notes', 'amountEstimate',
+        'paymentMethodId', 'paymentMethodName', 'paymentReference',
+        'paymentStatus', 'status', 'createdAt', 'updatedAt'
+      ])
+      && isValidId(data.customerId)
+      && isStr(data.customerName, 1, 100)
+      && isStr(data.customerPhone, 5, 32)
+      && isValidId(data.providerId)
+      && isValidId(data.providerOwnerId)
+      && isStr(data.providerName, 1, 100)
+      && isValidId(data.serviceId)
+      && isStr(data.serviceName, 1, 80)
+      && isStr(data.pickupLocation, 2, 200)
+      && isStr(data.scheduledFor, 1, 80)
+      && isStr(data.notes, 0, 500)
+      && isStr(data.amountEstimate, 0, 60)
+      && isValidId(data.paymentMethodId)
+      && isStr(data.paymentMethodName, 1, 60)
+      && isStr(data.paymentReference, 0, 120)
+      && data.paymentStatus in ['unpaid', 'awaiting_verification', 'paid', 'refunded']
+      && data.status in ['pending', 'confirmed', 'in_progress', 'completed', 'cancelled']
+      && data.createdAt is timestamp
+      && data.updatedAt == request.time;
+    }
+
+    function isValidAdminRecord(data) {
+      return data.keys().hasAll(['email', 'label', 'addedBy', 'createdAt'])
+        && data.keys().hasOnly(['email', 'label', 'addedBy', 'createdAt'])
+        && isStr(data.email, 3, 160)
+        && isStr(data.label, 0, 80)
+        && isValidId(data.addedBy)
+        && data.createdAt == request.time;
+    }
+
+    function isValidSeedMeta(data) {
+      return data.keys().hasAll(['seeded', 'seededBy', 'seededAt'])
+        && data.keys().hasOnly(['seeded', 'seededBy', 'seededAt'])
+        && data.seeded is bool
+        && isValidId(data.seededBy)
+        && data.seededAt == request.time;
+    }
+
+    // Global App Configuration (developer-editable)
+    match /appConfig/{configId} {
+      allow get: if isValidId(configId);
+      allow list: if false;
+      allow create, update: if isAdmin() && isValidId(configId) && isValidAppConfig(incoming());
+      allow delete: if isAdmin() && isValidId(configId);
+    }
+
+    // Service Categories (public read, developer-editable)
+    match /services/{serviceId} {
+      allow get: if isValidId(serviceId);
+      allow list: if true;
+      allow create, update: if isAdmin() && isValidId(serviceId) && isValidService(incoming());
+      allow delete: if isAdmin() && isValidId(serviceId);
+    }
+
+    // Payment Options (public checkout instructions, developer-editable)
+    match /paymentMethods/{methodId} {
+      allow get: if isValidId(methodId);
+      allow list: if true;
+      allow create, update: if isAdmin() && isValidId(methodId) && isValidPaymentMethod(incoming());
+      allow delete: if isAdmin() && isValidId(methodId);
+    }
+
+    // Public Service Provider Directory (no private email/ID PII)
+    match /providers/{providerId} {
+      allow get: if isValidId(providerId) && (
+        existing().active == true ||
+        isAdmin() ||
+        (isSignedIn() && existing().ownerId == request.auth.uid)
+      );
+      allow list: if resource.data.active == true || isAdmin() || (isSignedIn() && resource.data.ownerId == request.auth.uid);
+      allow create: if isVerified() && isValidId(providerId) && isValidProvider(incoming())
+        && incoming().createdAt == request.time
+        && exists(/databases/$(database)/documents/services/$(incoming().primaryServiceId))
+        && (
+          isAdmin() || (
+            incoming().ownerId == request.auth.uid &&
+            incoming().verified == false &&
+            incoming().featured == false &&
+            incoming().active == true
+          )
+        );
+      allow update: if isVerified() && isValidId(providerId) && isValidProvider(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().ownerId == existing().ownerId
+        && (incoming().primaryServiceId == existing().primaryServiceId || exists(/databases/$(database)/documents/services/$(incoming().primaryServiceId)))
+        && (
+          isAdmin() || (
+            existing().ownerId == request.auth.uid &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'businessName', 'contactName', 'phone', 'whatsapp',
+              'primaryServiceId', 'serviceIds', 'location', 'availability',
+              'workingHours', 'priceLabel', 'bio', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isValidId(providerId) && (isAdmin() || (isVerified() && existing().ownerId == request.auth.uid));
+    }
+
+    // Isolated Provider Private PII (owner or admin only)
+    match /providerPrivate/{providerId} {
+      allow get: if isValidId(providerId) && isSignedIn() && (isAdmin() || existing().ownerId == request.auth.uid);
+      allow list: if isSignedIn() && (isAdmin() || resource.data.ownerId == request.auth.uid);
+      allow create: if isVerified() && isValidId(providerId) && isValidProviderPrivate(incoming())
+        && incoming().createdAt == request.time
+        && (isAdmin() || incoming().ownerId == request.auth.uid);
+      allow update: if isVerified() && isValidId(providerId) && isValidProviderPrivate(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().ownerId == existing().ownerId
+        && (
+          isAdmin() || (
+            existing().ownerId == request.auth.uid &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['email', 'idReference', 'notes', 'updatedAt'])
+          )
+        );
+      allow delete: if isValidId(providerId) && (isAdmin() || (isVerified() && existing().ownerId == request.auth.uid));
+    }
+
+    // Bookings (customer, provider owner, or admin only)
+    match /bookings/{bookingId} {
+      allow get: if isValidId(bookingId) && isSignedIn() && (
+        isAdmin() ||
+        existing().customerId == request.auth.uid ||
+        existing().providerOwnerId == request.auth.uid
+      );
+      allow list: if isSignedIn() && (
+        isAdmin() ||
+        resource.data.customerId == request.auth.uid ||
+        resource.data.providerOwnerId == request.auth.uid
+      );
+      allow create: if isVerified() && isValidId(bookingId) && isValidBooking(incoming())
+        && incoming().customerId == request.auth.uid
+        && incoming().status == 'pending'
+        && incoming().paymentStatus in ['unpaid', 'awaiting_verification']
+        && incoming().createdAt == request.time
+        && exists(/databases/$(database)/documents/services/$(incoming().serviceId))
+        && exists(/databases/$(database)/documents/providers/$(incoming().providerId))
+        && exists(/databases/$(database)/documents/paymentMethods/$(incoming().paymentMethodId))
+        && incoming().providerOwnerId == get(/databases/$(database)/documents/providers/$(incoming().providerId)).data.ownerId;
+      allow update: if isVerified() && isValidId(bookingId) && isValidBooking(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().customerId == existing().customerId
+        && incoming().providerId == existing().providerId
+        && incoming().providerOwnerId == existing().providerOwnerId
+        && (
+          isAdmin() || (
+            !(existing().status in ['completed', 'cancelled']) && (
+              // Customer action: submit payment reference
+              (existing().customerId == request.auth.uid
+                && incoming().diff(existing()).affectedKeys().hasOnly(['paymentReference', 'paymentStatus', 'updatedAt'])
+                && incoming().paymentStatus in ['unpaid', 'awaiting_verification']) ||
+              // Customer action: cancel pending/confirmed booking
+              (existing().customerId == request.auth.uid
+                && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+                && incoming().status == 'cancelled') ||
+              // Provider action: advance status / mark paid
+              (existing().providerOwnerId == request.auth.uid
+                && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'paymentStatus', 'notes', 'updatedAt']))
+            )
+          )
+        );
+      allow delete: if isAdmin() && isValidId(bookingId);
+    }
+
+    // Delegated Developer Admins
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && (isAdmin() || (isSignedIn() && request.auth.uid == adminId));
+      allow list: if isAdmin();
+      allow create, update: if isAdmin() && isValidId(adminId) && isValidAdminRecord(incoming());
+      allow delete: if isAdmin() && isValidId(adminId);
+    }
+
+    // Seed Sentinel
+    match /seedMeta/{docId} {
+      allow get: if isValidId(docId) && isSignedIn();
+      allow list: if false;
+      allow create, update: if isAdmin() && isValidId(docId) && isValidSeedMeta(incoming());
+      allow delete: if isAdmin() && isValidId(docId);
+    }
+  }
+}
