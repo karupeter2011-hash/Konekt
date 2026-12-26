@@ -2,11 +2,6 @@ import React, { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
 import { Check, Copy, Download, ExternalLink, QrCode, X } from 'lucide-react';
 
-export const SHAREABLE_APP_URL =
-  'https://ais-pre-swh5mew3tvffkq2iw6faeo-335362579160.europe-west3.run.app';
-export const DEV_APP_URL =
-  'https://ais-dev-swh5mew3tvffkq2iw6faeo-335362579160.europe-west3.run.app';
-
 function normalizeUrl(raw: string): string {
   const trimmed = raw.trim();
   if (!trimmed) return '';
@@ -20,30 +15,18 @@ interface QRCodeModalProps {
 }
 
 export const QRCodeModal: React.FC<QRCodeModalProps> = ({ appName, onClose }) => {
-  const isDevHost =
-    typeof window !== 'undefined' && window.location.hostname.includes('ais-dev-');
-
-  const currentOrigin =
-    typeof window !== 'undefined' && window.location.origin.startsWith('http')
-      ? window.location.origin
-      : DEV_APP_URL;
-
-  const [mode, setMode] = useState<'preview' | 'share' | 'custom'>(
-    isDevHost ? 'preview' : 'share',
-  );
+  const [mode, setMode] = useState<'share' | 'custom'>('share');
   const [customUrl, setCustomUrl] = useState('');
   const [dataUrl, setDataUrl] = useState<string>('');
   const [qrError, setQrError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
+  const appUrl =
+    typeof window !== 'undefined'
+      ? new URL(import.meta.env.BASE_URL, window.location.origin).toString()
+      : '';
   const activeUrl =
-    mode === 'preview'
-      ? isDevHost
-        ? currentOrigin
-        : DEV_APP_URL
-      : mode === 'share'
-        ? SHAREABLE_APP_URL
-        : normalizeUrl(customUrl);
+    mode === 'share' ? appUrl : normalizeUrl(customUrl);
 
   useEffect(() => {
     let cancelled = false;
@@ -137,15 +120,6 @@ export const QRCodeModal: React.FC<QRCodeModalProps> = ({ appName, onClose }) =>
         <div className="flex items-center gap-1 p-1 bg-[#E9ECE7] rounded-lg">
           <button
             type="button"
-            onClick={() => setMode('preview')}
-            className={`flex-1 py-1.5 rounded-md text-xs font-medium transition min-h-[36px] whitespace-nowrap ${
-              mode === 'preview' ? 'bg-white text-[#121714] shadow-xs' : 'text-[#525B56]'
-            }`}
-          >
-            Owner Link
-          </button>
-          <button
-            type="button"
             onClick={() => setMode('share')}
             className={`flex-1 py-1.5 rounded-md text-xs font-medium transition min-h-[36px] whitespace-nowrap ${
               mode === 'share' ? 'bg-white text-[#121714] shadow-xs' : 'text-[#525B56]'
@@ -164,15 +138,9 @@ export const QRCodeModal: React.FC<QRCodeModalProps> = ({ appName, onClose }) =>
           </button>
         </div>
 
-        {mode === 'preview' && (
-          <div className="rounded-lg border border-[#0F6A4A]/20 bg-[#E9F3EE] px-3 py-2 text-xs text-[#0F6A4A]">
-            Opens your live app right now when your phone is signed into your Google account.
-          </div>
-        )}
-
         {mode === 'share' && (
-          <div className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900">
-            This public link works for all customers only <strong>after</strong> you click <strong>Publish</strong> in AI Studio (otherwise phones will see a 404 page).
+          <div className="rounded-lg border border-[#0F6A4A]/20 bg-[#E9F3EE] px-3 py-2 text-xs text-[#0F6A4A]">
+            Share this link to open the published app on a phone, tablet, or computer. Admin features still require signing in.
           </div>
         )}
 

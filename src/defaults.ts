@@ -3,12 +3,12 @@ import { db, handleFirestoreError, OperationType } from './firebase';
 import type { AppConfig, PaymentMethod, ServiceCategory } from './types';
 
 export const APP_IMAGES = {
-  hero: '/src/assets/images/hero_kampala_mobility_1798315941832.jpg',
-  mobility: '/src/assets/images/cat_boda_transport_1798315943732.jpg',
-  market: '/src/assets/images/cat_market_katale_1798315942281.jpg',
-  stays: '/src/assets/images/cat_stays_airbnb_1798315942631.jpg',
-  care: '/src/assets/images/cat_mobile_care_1798315943492.jpg',
-  icon: '/src/assets/images/app_icon_konekt_1798315942560.jpg',
+  hero: `${import.meta.env.BASE_URL}src/assets/images/hero_kampala_mobility_1798315941832.jpg`,
+  mobility: `${import.meta.env.BASE_URL}src/assets/images/cat_boda_transport_1798315943732.jpg`,
+  market: `${import.meta.env.BASE_URL}src/assets/images/cat_market_katale_1798315942281.jpg`,
+  stays: `${import.meta.env.BASE_URL}src/assets/images/cat_stays_airbnb_1798315942631.jpg`,
+  care: `${import.meta.env.BASE_URL}src/assets/images/cat_mobile_care_1798315943492.jpg`,
+  icon: `${import.meta.env.BASE_URL}src/assets/images/app_icon_konekt_1798315942560.jpg`,
 } as const;
 
 export const DEFAULT_APP_CONFIG: AppConfig = {
